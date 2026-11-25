@@ -1,0 +1,12 @@
+# robustness check: decision tree with a test set made of glacier areas (not shared)
+glacier_decision_tree_glacier_areas.ipynb
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Python
+__pycache__/
+.venv/
+
+# macOS
+.DS_Store
