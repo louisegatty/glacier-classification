@@ -14,9 +14,11 @@ from sklearn.model_selection import GridSearchCV, GroupKFold, cross_val_predict
 from sklearn.metrics import jaccard_score
 import sys
 sys.path.append("/Users/antonioraphael/Documents/PROJECT-CLONES/glacier-classification/code/01.interpretable_methods/")
-from glacier_diagnostics import plot_all_diagnostics
+import glacier_eval as ev
 
-df = pd.read_csv("/Users/antonioraphael/Documents/PROJECT-CLONES/glacier-classification/data/processed/glaciers_2015_split.csv")
+OUT = "/Users/antonioraphael/Documents/PROJECT-CLONES/glacier-classification/code/01.interpretable_methods/"
+
+df = pd.read_csv("/Users/antonioraphael/Documents/PROJECT-CLONES/glacier-classification/data/processed/Glaciers-NN-Features.csv", sep = '\t')
 
 df = df.drop(columns = ["GLACIER_NR", "SCL", "brightness_vis", "brightness_all"])
 
@@ -33,13 +35,47 @@ df["ndsi_hillshare"] = df.NDSI * df.hillshade
 train = df[df['split'] == "train"]
 test = df[df['split'] == "test"]
 
+#features = (
+#    ["B02","B03","B04","B05","B06","B07","B08","B8A","B11","B12"]
+#    + ["NDSI","NDVI","NDWI","NDGI","ratio_red_swir","ratio_nir_swir"]
+#    + ["texture_B08","texture_NDSI","is_shadow"]
+#    + ["elevation","slope","aspect_cos","aspect_sin",
+#       "northness","eastness","hillshade","roughness"]
+#)
+
+# features = (
+#     ["B02", "B03", "B04", "B05", "B06", "B07", "B08", "B8A", "B11", "B12"]
+#     + ["NDSI", "NDVI", "NDWI", "NDGI", "ratio_red_swir", "ratio_nir_swir"]
+#     + ["texture_B08", "texture_NDSI", "is_shadow"]
+#     + ["elevation", "slope", "aspect_cos", "aspect_sin",
+#        "northness", "eastness", "hillshade", "roughness"]
+#     + ["NDSI_dev_3", "NDSI_dev_9", "NDSI_sd_9"]
+#     + ["B11_dev_3", "B11_dev_9", "B11_sd_3", "B11_sd_9"]
+#     + ["elevation_dev_3", "elevation_dev_9",
+#        "elevation_sd_3", "elevation_sd_9"]
+#     + ["ratio_red_swir_dev_3", "ratio_red_swir_dev_9",
+#        "ratio_red_swir_sd_3", "ratio_red_swir_sd_9"]
+#     + ["B12_dev_3", "B12_dev_9", "B12_sd_3", "B12_sd_9"]
+#     + ["B02_dev_3", "B02_dev_9", "B02_sd_3", "B02_sd_9"]
+#     + ["slope_dev_3", "slope_dev_9", "slope_sd_3", "slope_sd_9"]
+#     + ["hillshade_dev_3", "hillshade_dev_9",
+#        "hillshade_sd_3", "hillshade_sd_9"]
+#     + ["NDSI_grad"]
+# ) Tried but made model perform worse, feature ablation
+
 features = (
-    ["B02","B03","B04","B05","B06","B07","B08","B8A","B11","B12"]
-    + ["NDSI","NDVI","NDWI","NDGI","ratio_red_swir","ratio_nir_swir"]
-    + ["texture_B08","texture_NDSI","is_shadow"]
-    + ["elevation","slope","aspect_cos","aspect_sin",
-       "northness","eastness","hillshade","roughness"]
-)
+    ["B02", "B03", "B04", "B05", "B06", "B07", "B08", "B8A", "B11", "B12"]
+    + ["NDSI", "NDVI", "NDWI", "NDGI", "ratio_red_swir", "ratio_nir_swir"]
+    + ["texture_B08", "texture_NDSI", "is_shadow"]
+    + ["elevation", "slope", "aspect_cos", "aspect_sin",
+       "northness", "eastness", "hillshade", "roughness"]
+    + ["NDSI_dev_3", "NDSI_dev_9", "NDSI_sd_9"]
+    + ["B11_dev_3", "B11_dev_9", "B11_sd_3", "B11_sd_9"]
+    + ["elevation_dev_3", "elevation_dev_9",
+       "elevation_sd_3", "elevation_sd_9"]
+    + ["NDSI_grad"]
+)                                    # 39, plus the interaction = 40
+
 
 
 X_train, y_train, groups = train[features], train["y"], train["block"]
@@ -76,15 +112,26 @@ best_threshold = float(grid[int(np.argmax(ious))])
 print(search.best_params_, round(best_threshold, 3))
 
 
-results = plot_all_diagnostics(
-    model=search.best_estimator_,
-    test_df=test,
-    feature_cols=features,
-    target_col="y",
-    threshold=best_threshold,
-    full_df=df,
-    save_path="/Users/antonioraphael/Documents/PROJECT-CLONES/glacier-classification/code/01.interpretable_methods/logreg_diagnostics.png",
-)
+# ---------------------------------------------------------------- diagnostics
+
+# probabilities for every row of df, which is what glacier_eval expects
+proba = search.best_estimator_.predict_proba(df[features])[:, 1]
+
+# permutation importance, the measure every model in the team report shares
+importances = ev.importance_table(search.best_estimator_, df, features,
+                                  best_threshold)
+
+ev.plot_maps(df, proba, best_threshold, "Logistic regression",
+             save_path=OUT + "maps_logistic_regression.png")
+
+fig, results = ev.plot_diagnostics(df, proba, best_threshold,
+                                   "Logistic regression", importances,
+                                   save_path=OUT + "diagnostics_logistic_regression.png")
 
 print({k: round(v, 4) for k, v in results.items()
        if isinstance(v, float)})
+
+# save what the joint comparison table needs
+np.save(OUT + "proba_logreg.npy", proba)
+print(f"threshold for the shared table: {best_threshold:.3f}")
+np.save(OUT + "oof_logreg.npy", oof)

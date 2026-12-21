@@ -9,4 +9,4 @@ __pycache__/
 .venv/
 
 # macOS
-.DS_Store
+.DS_Storedata/processed/Glaciers-*-Features.csv

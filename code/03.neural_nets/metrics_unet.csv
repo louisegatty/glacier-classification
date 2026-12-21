@@ -1,0 +1,2 @@
+,threshold,balanced_accuracy,precision,recall,f1,iou,roc_auc,average_precision,true_negative,false_positive,false_negative,true_positive
+U-Net,0.65,0.8335,0.8822,0.6872,0.7726,0.6294,0.9637,0.8666,23732,489,1667,3662
