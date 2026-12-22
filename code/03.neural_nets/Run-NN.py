@@ -155,4 +155,4 @@ print({k: round(v, 4) for k, v in metrics.items() if isinstance(v, float)})
 np.save("proba_unet.npy", proba_rows)
 print(f"threshold for the shared table: {threshold:.2f}")
 
-ev.metrics_table(df, {"U-Net": (proba_rows, threshold)}).to_csv("metrics_unet.csv")
+ev.metrics_table(df, {"U-Net": (proba_rows, threshold)}).to_csv(ev.output_path("metrics_unet.csv", "U-Net"))

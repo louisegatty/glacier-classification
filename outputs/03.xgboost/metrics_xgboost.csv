@@ -1,2 +1,2 @@
 ,threshold,balanced_accuracy,precision,recall,f1,iou,roc_auc,average_precision,true_negative,false_positive,false_negative,true_positive
-XGBoost,0.5,0.9081,0.7053,0.8989,0.7904,0.6535,0.9722,0.8987,22220,2001,539,4790
+XGBoost,0.5,0.9161,0.7159,0.9118,0.8021,0.6696,0.9764,0.9145,22293,1928,470,4859

@@ -223,8 +223,8 @@ table["chosen_on_validation"] = [
     for name in table.index]
 print("\n", table[["threshold", "precision", "recall", "iou",
                    "false_positive", "false_negative"]].to_string())
-table.to_csv(OUT + "metrics_ensemble.csv")
-print(f"saved {OUT}metrics_ensemble.csv")
+table.to_csv(ev.output_path("metrics_ensemble.csv", "Ensemble"))
+print(f"saved {ev.output_path('metrics_ensemble.csv', 'Ensemble')}")
 
 ev.plot_maps(df, chosen[0], chosen[1], chosen_name,
              save_path=OUT + "maps_ensemble.png")

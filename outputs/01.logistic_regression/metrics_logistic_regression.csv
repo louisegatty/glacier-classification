@@ -1,0 +1,2 @@
+,threshold,balanced_accuracy,precision,recall,f1,iou,roc_auc,average_precision,true_negative,false_positive,false_negative,true_positive
+Logistic regression,0.28,0.9154,0.7847,0.8842,0.8315,0.7116,0.9769,0.913,22928,1293,617,4712

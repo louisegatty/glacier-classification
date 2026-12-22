@@ -28,6 +28,7 @@ Typical use:
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from pathlib import Path
 from matplotlib import gridspec
 from matplotlib.colors import ListedColormap
 
@@ -44,6 +45,20 @@ from sklearn.metrics import (
 )
 
 PIXEL = 10
+
+# every figure goes to <repo>/outputs/<model folder>/, whatever path the caller gives
+OUTPUT_DIR = Path(__file__).resolve().parents[2] / "outputs"
+MODEL_DIRS = {"logistic regression": "01.logistic_regression", "decision tree": "02.decision_tree",
+              "xgboost": "03.xgboost", "mlp": "04.MLP", "u-net": "05.U_Net", "ensemble": "06.ensemble"}
+
+def output_path(save_path, model_name=None):
+    folder = OUTPUT_DIR
+    for key, sub in MODEL_DIRS.items():
+        if model_name and model_name.lower().startswith(key):
+            folder = OUTPUT_DIR / sub
+            break
+    folder.mkdir(parents=True, exist_ok=True)
+    return folder / Path(save_path).name
 
 # =====================================================================
 # 1. The metrics
@@ -127,6 +142,7 @@ def metrics_comparison(table, metrics=("balanced_accuracy", "precision",
     ax.set_title("Model comparison", fontweight="bold")
 
     fig.tight_layout()
+    save_path = output_path(save_path)
     fig.savefig(save_path, dpi=150)
     return fig
 
@@ -156,6 +172,7 @@ def roc_comparison(df, results, target_col="y", split_col="split",
     ax.grid(alpha=0.3)
 
     fig.tight_layout()
+    save_path = output_path(save_path)
     fig.savefig(save_path, dpi=150)
     return fig
 
@@ -208,6 +225,7 @@ def plot_maps(df, proba, threshold, model_name, save_path=None):
     plt.tight_layout()
 
     save_path = save_path or f"maps_{model_name.lower().replace(' ', '_')}.png"
+    save_path = output_path(save_path, model_name)
     fig.savefig(save_path, dpi=150, bbox_inches="tight")
     print(f"saved {save_path}")
     return fig
@@ -224,6 +242,7 @@ def plot_diagnostics(df, proba, threshold, model_name, importances=None,
 
     m = compute_metrics(y_true, p, threshold)
     save_path = save_path or f"diagnostics_{model_name.lower().replace(' ', '_')}.png"
+    save_path = output_path(save_path, model_name)
 
     fig, axes = plt.subplots(1, 3, figsize=(16, 5))
     fig.suptitle(

@@ -130,6 +130,8 @@ fig, results = ev.plot_diagnostics(df, proba, best_threshold,
 
 print({k: round(v, 4) for k, v in results.items()
        if isinstance(v, float)})
+ev.metrics_table(df, {"Logistic regression": (proba, best_threshold)}).to_csv(
+    ev.output_path("metrics_logistic_regression.csv", "Logistic regression"))
 
 # save what the joint comparison table needs
 np.save(OUT + "proba_logreg.npy", proba)
