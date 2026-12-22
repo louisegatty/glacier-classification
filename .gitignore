@@ -10,3 +10,6 @@ __pycache__/
 
 # macOS
 .DS_Storedata/processed/Glaciers-*-Features.csv
+
+.DS_Store
+data/processed/Glaciers-*-Features.csv
