@@ -1,2 +1,2 @@
 ,threshold,balanced_accuracy,precision,recall,f1,iou,roc_auc,average_precision,true_negative,false_positive,false_negative,true_positive
-Decision tree depth 3,0.5,0.8939,0.6401,0.899,0.7478,0.5972,0.9574,0.7996,21527,2694,538,4791
+Decision tree depth 3,0.5,0.8939,0.6401,0.899,0.7478,0.5972,0.9552,0.7758,21527,2694,538,4791

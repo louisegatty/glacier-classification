@@ -1,0 +1,2 @@
+,threshold,balanced_accuracy,precision,recall,f1,iou,roc_auc,average_precision,true_negative,false_positive,false_negative,true_positive
+MLP,0.285,0.9172,0.8105,0.8797,0.8437,0.7296,0.9802,0.9125,23125,1096,641,4688
