@@ -26,7 +26,7 @@ def to_grid(v):
     return np.where(np.isnan(g), np.nanmean(g), g)
 
 
-for var in ["NDSI", "elevation", "ratio_red_swir", "B02", "B11", "B12", "slope", "hillshade"]:
+for var in ["NDSI", "elevation", "B11"]:
     g = to_grid(df[var].to_numpy())
 
     for size in [3, 9]:
